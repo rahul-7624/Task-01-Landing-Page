@@ -1,0 +1,55 @@
+# Task 01 — Responsive Landing Page
+
+**SkillCraft Technology · Web Development Internship**
+
+## Overview
+
+A fully responsive, production-quality landing page for a fictional SaaS product called **NexaFlow**. Built with vanilla HTML, CSS, and JavaScript — no frameworks, no dependencies.
+
+## Features Implemented
+
+| Feature | Details |
+|---------|---------|
+| **Interactive Navbar** | Fixed position; transitions from transparent → glass-blur with backdrop-filter on scroll |
+| **Hover Effects** | Animated underline glows on nav links using CSS `::after` pseudo-elements |
+| **Mobile Menu** | Hamburger toggle with slide-in animation; closes on outside click |
+| **Active Link Tracking** | JS scroll listener updates the active nav link as the user scrolls through sections |
+| **Hero Section** | Animated gradient text, floating badges, and a dashboard UI mockup |
+| **Animated Counter** | Numbers count up with ease-out cubic animation on scroll entry |
+| **Scroll-Reveal** | `IntersectionObserver` fades in cards and sections as they enter the viewport |
+| **Contact Form** | Client-side validation with regex, async submit simulation, and user feedback |
+| **Scroll-to-Top** | Appears after 400px scroll; smooth scroll to top |
+| **Responsive Design** | Fully responsive at 1200px / 1024px / 768px / 480px breakpoints |
+
+## Project Structure
+
+```
+Task-01-Landing-Page/
+├── index.html     # Semantic HTML — hero, features, about, pricing, contact, footer
+├── style.css      # CSS custom properties, glassmorphism, animations, responsive grid
+└── app.js         # Scroll behaviour, counters, mobile menu, form, reveal observer
+```
+
+## Design System
+
+- **Theme:** Dark glassmorphism — `#080c14` background, surface layers, teal accent
+- **Accent Color:** `#0ff0c8` (teal) with purple / pink secondary accents
+- **Typography:** Space Grotesk (headings) + Inter (body) via Google Fonts
+- **Animations:** `IntersectionObserver` reveal, CSS keyframes, `requestAnimationFrame` counters
+
+## How to Run
+
+Open `index.html` directly in any modern web browser — no build step required.
+
+```bash
+# Or use a simple local server
+npx serve .
+```
+
+## Sections
+
+1. **Hero** — Bold headline, animated stats, interactive dashboard mockup
+2. **Features** — 6 feature cards with hover glow effects
+3. **About** — Team grid and company highlights
+4. **Pricing** — 3-tier pricing with highlighted "Most Popular" card
+5. **Contact** — Validated contact form with success feedback

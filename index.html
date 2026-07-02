@@ -1,0 +1,212 @@
+/**
+ * Forge Digital — Landing Page JavaScript
+ * SkillCraft Technology Internship · Task 01
+ *
+ * 1. Navbar scroll colour change  (transparent → white)
+ * 2. Active nav link tracking
+ * 3. Mobile hamburger toggle
+ * 4. Smooth anchor scroll
+ * 5. Scroll-reveal (IntersectionObserver)
+ * 6. Word-swap animation in hero title
+ * 7. Contact form validation
+ * 8. Scroll-to-top button
+ */
+
+'use strict';
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const navbar     = document.getElementById('navbar');
+const burger     = document.getElementById('burger');
+const mobMenu    = document.getElementById('mob-menu');
+const navLinks   = document.querySelectorAll('.nav-link');
+const sections   = document.querySelectorAll('section[id]');
+const fadeEls    = document.querySelectorAll('.fade-up');
+const wordSwap   = document.getElementById('word-swap');
+const form       = document.getElementById('contact-form');
+const cfMsg      = document.getElementById('cf-msg-out');
+const cfBtn      = document.getElementById('cf-submit');
+const cfBtnTxt   = document.getElementById('cf-btn-text');
+const totop      = document.getElementById('totop');
+
+/* ============================================================
+   1. NAVBAR — SCROLL COLOUR CHANGE
+   ─────────────────────────────────────────────────────────────
+   Threshold: 80px
+   Adds .scrolled → CSS switches bg from transparent to white,
+   links from white to dark, CTA button from outlined to solid.
+   ============================================================ */
+let rafQ = false;
+
+window.addEventListener('scroll', () => {
+  if (!rafQ) {
+    rafQ = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+
+      /* Transparent → white */
+      navbar.classList.toggle('scrolled', y > 80);
+
+      updateActiveLink(y);
+      updateScrollTop(y);
+
+      rafQ = false;
+    });
+  }
+}, { passive: true });
+
+/* ============================================================
+   2. ACTIVE LINK — highlights whichever section is in view
+   ============================================================ */
+function updateActiveLink(y) {
+  let current = '';
+  const mid = y + window.innerHeight * 0.4;
+
+  sections.forEach(s => {
+    if (s.offsetTop <= mid) current = s.id;
+  });
+
+  navLinks.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === `#${current}`);
+  });
+}
+
+/* ============================================================
+   3. HAMBURGER MENU
+   ============================================================ */
+burger.addEventListener('click', () => {
+  const open = burger.classList.toggle('open');
+  mobMenu.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+  mobMenu.setAttribute('aria-hidden', !open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+
+/* Close on link tap */
+document.querySelectorAll('.mob-link, .mob-cta').forEach(el =>
+  el.addEventListener('click', closeMob)
+);
+
+/* Close on outside click */
+document.addEventListener('click', e => {
+  if (
+    mobMenu.classList.contains('open') &&
+    !mobMenu.contains(e.target) &&
+    !burger.contains(e.target)
+  ) closeMob();
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768) closeMob();
+});
+
+function closeMob() {
+  burger.classList.remove('open');
+  mobMenu.classList.remove('open');
+  burger.setAttribute('aria-expanded', false);
+  mobMenu.setAttribute('aria-hidden', true);
+  document.body.style.overflow = '';
+}
+
+/* ============================================================
+   4. SMOOTH ANCHOR SCROLL
+   ============================================================ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+/* ============================================================
+   5. SCROLL REVEAL
+   ============================================================ */
+const io = new IntersectionObserver(entries => {
+  entries.forEach((en, i) => {
+    if (en.isIntersecting) {
+      setTimeout(() => en.target.classList.add('visible'), i * 80);
+      io.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+
+fadeEls.forEach(el => io.observe(el));
+
+/* ============================================================
+   6. HERO WORD SWAP
+   ============================================================ */
+const words = ['brands', 'websites', 'products', 'identities', 'experiences'];
+let wi = 0;
+
+function nextWord() {
+  wi = (wi + 1) % words.length;
+  wordSwap.style.opacity = '0';
+  wordSwap.style.transform = 'translateY(10px)';
+
+  setTimeout(() => {
+    wordSwap.textContent = words[wi];
+    wordSwap.style.transition = 'opacity 0.4s, transform 0.4s';
+    wordSwap.style.opacity    = '1';
+    wordSwap.style.transform  = 'translateY(0)';
+  }, 300);
+}
+
+setInterval(nextWord, 2400);
+
+/* ============================================================
+   7. CONTACT FORM
+   ============================================================ */
+form.addEventListener('submit', e => {
+  e.preventDefault();
+
+  const name  = document.getElementById('cf-name').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  const msg   = document.getElementById('cf-msg').value.trim();
+
+  if (!name || !email || !msg) {
+    flashMsg('⚠ Please fill in all required fields.', '#fbbf24');
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    flashMsg('⚠ Please enter a valid email address.', '#fbbf24');
+    return;
+  }
+
+  cfBtn.disabled = true;
+  cfBtnTxt.textContent = 'Sending…';
+
+  setTimeout(() => {
+    cfBtn.disabled = false;
+    cfBtnTxt.textContent = 'Send Message';
+    form.reset();
+    flashMsg('✓ Message sent! We\'ll reply within 24 hours.', '#4ade80');
+  }, 1500);
+});
+
+function flashMsg(text, color) {
+  cfMsg.textContent = text;
+  cfMsg.style.color = color;
+  clearTimeout(cfMsg._t);
+  cfMsg._t = setTimeout(() => { cfMsg.textContent = ''; }, 6000);
+}
+
+/* ============================================================
+   8. SCROLL-TO-TOP
+   ============================================================ */
+function updateScrollTop(y) {
+  if (y > 500) {
+    totop.removeAttribute('hidden');
+  } else {
+    totop.setAttribute('hidden', '');
+  }
+}
+
+totop.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ---- INIT ---- */
+updateActiveLink(window.scrollY);
+updateScrollTop(window.scrollY);
